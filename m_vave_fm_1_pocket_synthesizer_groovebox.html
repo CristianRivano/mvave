@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>M-VAVE FM-1 | Réplica Interactiva</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --chassis-orange: #eb4c0e;
+            --chassis-orange-dark: #c93b08;
+            --chassis-orange-light: #ff6a2b;
+            --pad-red: #b02d16;
+            --pad-red-light: #c93a1f;
+            --pad-red-dark: #7d1e0d;
+            --well-bg: #8a2310;
+            --slot-color: #46231c;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+            color: #1f2937;
+            user-select: none;
+            -webkit-user-select: none;
+            overflow-x: hidden;
+        }
+
+        .font-mono-tech {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Chasis naranja exacto al M-VAVE FM-1 */
+        .fm1-chassis {
+            background: linear-gradient(165deg, #f75616 0%, #e5470c 55%, #cf3b06 100%);
+            box-shadow:
+                0 28px 65px -15px rgba(0, 0, 0, 0.35),
+                inset 0 2px 3px rgba(255, 255, 255, 0.35),
+                inset 0 -4px 8px rgba(120, 25, 0, 0.45);
+            border: 1px solid #d43e08;
+            border-radius: 36px;
+        }
+
+        /* Cavidades hundidas para botones y teclado */
+        .recessed-well {
+            background: #8e2411;
+            box-shadow:
+                inset 0 3px 6px rgba(45, 8, 0, 0.55),
+                inset 0 -1px 2px rgba(255, 130, 80, 0.25);
+            border: 1px solid #6b180a;
+        }
+
+        /* Marco negro de la pantalla TFT */
+        .screen-bezel {
+            background: #0a0b0d;
+            border-radius: 20px;
+            box-shadow:
+                inset 0 2px 5px rgba(255, 255, 255, 0.1),
+                0 2px 6px rgba(0, 0, 0, 0.25);
+        }
+
+        /* Pantalla TFT cuadrada estilo OSC de la foto */
+        .tft-lcd {
+            background: linear-gradient(180deg, #3f5561 0%, #344853 100%);
+            box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.45);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Perillas negras estriadas */
+        .knob-knurled {
+            background: repeating-conic-gradient(
+                from 0deg,
+                #111317 0deg 10deg,
+                #2a2e35 10deg 20deg
+            );
+            box-shadow:
+                0 5px 8px rgba(60, 12, 0, 0.55),
+                0 2px 3px rgba(0, 0, 0, 0.65),
+                inset 0 1px 2px rgba(255, 255, 255, 0.25);
+            cursor: ns-resize;
+            touch-action: none;
+        }
+
+        .knob-top {
+            background: radial-gradient(circle at 35% 30%, #2c3038, #0f1013 75%);
+            box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.2);
+        }
+
+        /* Botones de silicona rojos */
+        .fm1-btn {
+            background: linear-gradient(180deg, #c7381c 0%, #a52711 100%);
+            box-shadow:
+                0 3px 0 #6a1608,
+                0 4px 6px rgba(0, 0, 0, 0.3),
+                inset 0 1px 1px rgba(255, 160, 120, 0.35);
+            border: 1px solid #8a200e;
+            color: #1c0906;
+            font-weight: 800;
+            transition: transform 0.05s, box-shadow 0.05s, background 0.08s;
+        }
+
+        .fm1-btn:active, .fm1-btn.active {
+            transform: translateY(2px);
+            box-shadow:
+                0 1px 0 #6a1608,
+                inset 0 2px 4px rgba(0, 0, 0, 0.45);
+            background: linear-gradient(180deg, #e04a26 0%, #b82d14 100%);
+            color: #ffffff;
+        }
+
+        /* Teclas ovaladas de silicona (Piano del FM-1) */
+        .fm1-key {
+            background: linear-gradient(180deg, #cb3a1d 0%, #a72912 75%, #8c200d 100%);
+            box-shadow:
+                0 4px 0 #641508,
+                0 5px 7px rgba(0, 0, 0, 0.32),
+                inset 0 1.5px 2px rgba(255, 165, 125, 0.4);
+            border: 1px solid #7d1b0b;
+            border-radius: 9999px;
+            transition: transform 0.05s, box-shadow 0.05s, background 0.05s;
+            touch-action: none;
+        }
+
+        .fm1-key:active, .fm1-key.pressed {
+            transform: translateY(3px);
+            background: linear-gradient(180deg, #ff7136 0%, #d43814 100%);
+            box-shadow:
+                0 1px 0 #641508,
+                inset 0 2px 4px rgba(0, 0, 0, 0.4);
+        }
+
+        .fm1-key-slot {
+            background: linear-gradient(90deg, #321813 0%, #522d26 50%, #321813 100%);
+            border-radius: 9999px;
+            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.7);
+        }
+
+        .fm1-key-slot-white {
+            background: linear-gradient(90deg, #2b2929 0%, #575252 50%, #2b2929 100%);
+            border-radius: 9999px;
+            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.7);
+        }
+        .fm1-key.pressed .fm1-key-slot,
+        .fm1-key.pressed .fm1-key-slot-white {
+            background: #ffedd5;
+            box-shadow: 0 0 8px rgba(255, 237, 213, 0.9);
+        }
+
+        /* Etiquetas serigrafiadas en blanco sobre el chasis naranja */
+        .silk-label {
+            color: rgba(255, 245, 240, 0.95);
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-shadow: 0 1px 1px rgba(120, 25, 0, 0.35);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-3 sm:p-6">
+
+    <!-- Barra superior minimalista con logo M-VAVE e inicio de audio -->
+    <div class="w-full max-w-[920px] flex flex-wrap items-center justify-between gap-3 mb-4 px-1">
+        <div class="flex items-center gap-3">
+            <!-- Logo estilo M-VAVE -->
+            <span class="font-extrabold text-2xl sm:text-3xl tracking-tight text-black" style="letter-spacing: -0.04em;">M-VAVE</span>
+            <span class="text-xs font-mono-tech font-bold text-gray-500 bg-gray-200 px-2 py-0.5 rounded-md">FM-1</span>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <button id="audioInitBtn" class="px-3.5 py-1.5 rounded-lg bg-[#eb4c0e] hover:bg-[#d13f08] text-white font-bold text-xs shadow-md transition flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path d="M9.383 3.076A1 1 0 0110 4v12a1 1 0 01-1.707.707L4.586 13H2a1 1 0 01-1-1V8a1 1 0 011-1h2.586l3.707-3.707a1 1 0 011.09-.217z"/></svg>
+                <span id="audioStatusText">Activar Audio</span>
+            </button>
+            <button id="helpToggleBtn" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-gray-100 text-gray-700 text-xs font-semibold border border-gray-300 shadow-sm transition">
+                Atajos PC
+            </button>
+        </div>
+    </div>
+
+    <!-- Banner de ayuda -->
+    <div id="helpBanner" class="hidden w-full max-w-[920px] mb-3 p-3 rounded-xl bg-white border border-orange-300 shadow-sm text-xs text-gray-700 flex items-center justify-between gap-2">
+        <div>
+            <strong class="text-[#eb4c0e]">Teclado PC:</strong> Fila inferior <code class="bg-gray-100 px-1.5 py-0.5 rounded font-mono-tech">Z S X D C V G B H N J M</code> y superior <code class="bg-gray-100 px-1.5 py-0.5 rounded font-mono-tech">Q 2 W 3 E R 5 T 6 Y 7 U I</code>. <code class="bg-gray-100 px-1.5 py-0.5 rounded font-mono-tech">Espacio</code> para Play/Stop. Arrastra las perillas verticalmente.
+        </div>
+        <button id="closeHelpBtn" class="text-gray-400 hover:text-gray-800 font-bold px-2">✕</button>
+    </div>
+
+    <!-- CARCASA NARANJA DEL M-VAVE FM-1 -->
+    <main class="fm1-chassis w-full max-w-[920px] p-4 sm:p-7 md:p-8">
+
+        <!-- MITAD SUPERIOR: Izquierda (4 knobs + OCT), Centro (Pantalla), Derecha (4 knobs + 12 botones) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-4 items-start mb-6">
+
+            <!-- COLUMNA IZQUIERDA (3 cols): MASTER, SELECT, PRESETS, ALGORITHM, OCT-/OCT+ -->
+            <div class="lg:col-span-3 flex flex-col justify-between gap-5 pt-1">
+                <div class="grid grid-cols-2 gap-y-5 gap-x-2 place-items-center">
+                    <!-- MASTER -->
+                    <div class="flex flex-col items-center gap-1.5">
+                        <span class="silk-label text-[10px]">MASTER</span>
+                        <div class="knob-knurled w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center" data-knob="master">
+                            <div class="knob-top w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center">
+                                <div id="knobMasterInd" class="w-1 h-2.5 bg-white rounded-full origin-bottom -translate-y-1.5"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- SELECT -->
+                    <div class="flex flex-col items-center gap-1.5">
+                        <span class="silk-label text-[10px]">SELECT</span>
+                        <div class="knob-knurled w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center" data-knob="select">
+                            <div class="knob-top w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center">
+                                <div id="knobSelectInd" class="w-1 h-2.5 bg-white/40 rounded-full origin-bottom -translate-y-1.5"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- PRESETS -->
+                    <div class="flex flex-col items-center gap-1.5">
+                        <span class="silk-label text-[10px]">PRESETS</span>
+                        <div class="knob-knurled w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center" data-knob="presets">
+                            <div class="knob-top w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center">
+                                <div id="knobPresetsInd" class="w-1 h-2.5 bg-white/40 rounded-full origin-bottom -translate-y-1.5"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- ALGORITHM -->
+                    <div class="flex flex-col items-center gap-1.5">
+                        <span class="silk-label text-[10px]">ALGORITHM</span>
+                        <div class="knob-knurled w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center" data-knob="algo">
+                            <div class="knob-top w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center">
+                                <div id="knobAlgoInd" class="w-1 h-2.5 bg-white/40 rounded-full origin-bottom -translate-y-1.5"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cavidad con botones OCT- y OCT+ -->
+                <div class="recessed-well rounded-xl p-1.5 grid grid-cols-2 gap-1.5 mt-1">
+                    <button id="octDownBtn" class="fm1-btn h-8 rounded-md text-[10px] tracking-wider">OCT-</button>
+                    <button id="octUpBtn" class="fm1-btn h-8 rounded-md text-[10px] tracking-wider">OCT+</button>
+                </div>
+            </div>
+
+            <!-- COLUMNA CENTRAL (3 cols): Pantalla TFT cuadrada en marco negro -->
+            <div class="lg:col-span-3 flex justify-center">
+                <div class="screen-bezel p-3 w-full max-w-[230px] aspect-square flex flex-col">
+                    <div class="tft-lcd flex-1 rounded-sm p-2 flex flex-col justify-between font-mono-tech">
+                        <!-- Cabecera: 001 PIANO 1 + Icono de batería -->
+                        <div class="flex items-center justify-between text-[11px] font-bold text-[#c9d6dd]">
+                            <span id="tftPresetText" class="truncate">001 PIANO 1</span>
+                            <!-- Icono batería llena -->
+                            <div class="w-5 h-2.5 border border-[#c9d6dd] rounded-[2px] p-[1px] flex items-center gap-[1px] shrink-0 relative">
+                                <div class="w-1.5 h-full bg-[#c9d6dd]"></div>
+                                <div class="w-1.5 h-full bg-[#c9d6dd]"></div>
+                                <div class="absolute -right-[3px] top-[2px] w-[2px] h-1 bg-[#c9d6dd] rounded-r-[1px]"></div>
+                            </div>
+                        </div>
+
+                        <!-- Canvas Osciloscopio / Diagrama FM -->
+                        <div class="relative flex-1 my-1 flex items-center justify-center">
+                            <canvas id="tftCanvas" class="w-full h-full"></canvas>
+                            <div id="tftToast" class="hidden absolute top-0 left-1/2 -translate-x-1/2 bg-black/80 text-white text-[9px] px-1.5 py-0.5 rounded whitespace-nowrap">
+                                Param
+                            </div>
+                        </div>
+
+                        <!-- Barra inferior gris azulada: OSC / ALGO / GROOVE -->
+                        <div id="tftBottomBar" class="w-full py-0.5 text-center text-[10px] font-bold tracking-widest rounded-[3px] text-[#0c1418] bg-gradient-to-b from-[#9bb0ba] to-[#68808c] border border-[#223038] shadow-inner">
+                            OSC
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- COLUMNA DERECHA (6 cols): KNOB1-KNOB4 + Matriz de 12 botones -->
+            <div class="lg:col-span-6 flex flex-col justify-between gap-5 pt-1 lg:pl-3">
+                <!-- 4 Knobs en fila -->
+                <div class="grid grid-cols-4 gap-2 place-items-center">
+                    <div class="flex flex-col items-center gap-1.5">
+                        <span class="silk-label text-[10px]">KNOB1</span>
+                        <div class="knob-knurled w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center" data-knob="k1">
+                            <div class="knob-top w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center">
+                                <div id="knob1Ind" class="w-1 h-2.5 bg-white/40 rounded-full origin-bottom -translate-y-1.5"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex flex-col items-center gap-1.5">
+                        <span class="silk-label text-[10px]">KNOB2</span>
+                        <div class="knob-knurled w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center" data-knob="k2">
+                            <div class="knob-top w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center">
+                                <div id="knob2Ind" class="w-1 h-2.5 bg-white/40 rounded-full origin-bottom -translate-y-1.5"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex flex-col items-center gap-1.5">
+                        <span class="silk-label text-[10px]">KNOB3</span>
+                        <div class="knob-knurled w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center" data-knob="k3">
+                            <div class="knob-top w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center">
+                                <div id="knob3Ind" class="w-1 h-2.5 bg-white/40 rounded-full origin-bottom -translate-y-1.5"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex flex-col items-center gap-1.5">
+                        <span class="silk-label text-[10px]">KNOB4</span>
+                        <div class="knob-knurled w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center" data-knob="k4">
+                            <div class="knob-top w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center">
+                                <div id="knob4Ind" class="w-1 h-2.5 bg-white/40 rounded-full origin-bottom -translate-y-1.5"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Matriz de 12 botones de silicona (6 x 2) en cavidad hundida -->
+                <div class="recessed-well rounded-2xl p-2 sm:p-2.5 relative">
+                    <!-- Pequeño LED indicador entre LFO/EDIT y ARP/SEQ como en la foto -->
+                    <div id="statusLed" class="hidden sm:block absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full bg-[#2b0903] z-10 pointer-events-none"></div>
+
+                    <div class="grid grid-cols-6 gap-1.5 sm:gap-2">
+                        <!-- Fila 1 -->
+                        <button id="btnFx" class="fm1-btn h-10 sm:h-11 rounded-lg text-[10px] sm:text-[11px]">FX</button>
+                        <button id="btnSel" class="fm1-btn h-10 sm:h-11 rounded-lg text-[10px] sm:text-[11px]">SEL</button>
+                        <button id="btnEnv" class="fm1-btn h-10 sm:h-11 rounded-lg text-[10px] sm:text-[11px]">ENV</button>
+                        <button id="btnLfo" class="fm1-btn h-10 sm:h-11 rounded-lg text-[10px] sm:text-[11px]">LFO</button>
+                        <button id="btnEdit" class="fm1-btn h-10 sm:h-11 rounded-lg text-[10px] sm:text-[11px]">EDIT</button>
+                        <button id="btnGlo" class="fm1-btn h-10 sm:h-11 rounded-lg text-[10px] sm:text-[11px]">GLO</button>
+
+                        <!-- Fila 2 -->
+                        <button id="btnHome" class="fm1-btn h-10 sm:h-11 rounded-lg text-[10px] sm:text-[11px] !text-white">HOME</button>
+                        <button id="btnSave" class="fm1-btn h-10 sm:h-11 rounded-lg text-[10px] sm:text-[11px]">SAVE</button>
+                        <button id="btnArp" class="fm1-btn h-10 sm:h-11 rounded-lg text-[10px] sm:text-[11px]">ARP</button>
+                        <button id="btnSeq" class="fm1-btn h-10 sm:h-11 rounded-lg text-[10px] sm:text-[11px]">SEQ</button>
+                        <button id="btnPlayStop" class="fm1-btn h-10 sm:h-11 rounded-lg text-[8px] sm:text-[9px] leading-tight flex flex-col items-center justify-center">
+                            <span class="border-b border-[#3a120a] pb-[1px] mb-[1px]">PLAY</span>
+                            <span>STOP</span>
+                        </button>
+                        <button id="btnRec" class="fm1-btn h-10 sm:h-11 rounded-lg text-[10px] sm:text-[11px]">REC</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MITAD INFERIOR: Teclado de 27 teclas ovaladas de silicona en cavidad hundida -->
+        <div class="recessed-well rounded-3xl p-2.5 sm:p-4 overflow-x-auto">
+            <div id="pianoContainer" class="relative h-[168px] sm:h-[192px] min-w-[680px] w-full select-none">
+                <!-- Generado dinámicamente por JS con exactitud a la foto -->
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Panel discreto inferior de estado actual -->
+    <div class="w-full max-w-[920px] mt-3 px-2 flex flex-wrap items-center justify-between text-[11px] text-gray-500 font-mono-tech gap-2">
+        <span id="statusReadout">MODO: OSC | OCT: C3 | POLY (12 voces) | ARP: OFF | FX: DELAY</span>
+        <span id="lastNoteDisplay">NOTA: —</span>
+    </div>
+
+    <script>
+        /**
+         * M-VAVE FM-1 Hardware Replica Engine
+         * Síntesis FM real de 6 operadores con Web Audio API, efectos, arpegiador y secuenciador de 16 pasos.
+         */
+        const state = {
+            audioInitialized: false,
+            masterVol: 0.55,
+            activeView: 'OSC', // 'OSC' | 'ALGO' | 'GROOVE'
+            presetIndex: 0,
+            algorithm: 1,
+            modIndex: 0.42,
+            decay: 0.9,
+            fxMix: 0.25,
+            fxType: 'DELAY', // 'DELAY' | 'CHORUS' | 'FILTER' | 'DISTORT'
+            arpMode: 'OFF',  // 'OFF' | 'UP' | 'DOWN' | 'UPDOWN' | 'RANDOM'
+            monoMode: false,
+            octaveOffset: 0,
+            bpm: 120,
+            isPlaying: false,
+            drumsEnabled: true,
+            currentStep: -1,
+            heldNotes: new Set(),
+            arpStep: 0,
+            sequence: [
+                { active: true,  note: 53, drum: 'K' },
+                { active: false, note: 53, drum: ''  },
+                { active: true,  note: 60, drum: 'H' },
+                { active: false, note: 63, drum: ''  },
+                { active: true,  note: 65, drum: 'S' },
+                { active: false, note: 60, drum: 'H' },
+                { active: true,  note: 63, drum: ''  },
+                { active: true,  note: 67, drum: 'H' },
+                { active: true,  note: 53, drum: 'K' },
+                { active: false, note: 56, drum: ''  },
+                { active: true,  note: 60, drum: 'H' },
+                { active: true,  note: 68, drum: 'K' },
+                { active: true,  note: 67, drum: 'S' },
+                { active: false, note: 63, drum: 'H' },
+                { active: true,  note: 60, drum: ''  },
+                { active: true,  note: 58, drum: 'H' }
+            ]
+        };
+
+        const PRESETS = [
+            { name: "001 PIANO 1",     alg: 5,  mod: 0.42, decay: 1.1, ratio1: 1, ratio2: 14, ratio3: 1,    fx: 'CHORUS',  mix: 0.30 },
+            { name: "002 SOLID BASS",  alg: 1,  mod: 0.72, decay: 0.45,ratio1: 1, ratio2: 1,  ratio3: 2,    fx: 'FILTER',  mix: 0.20 },
+            { name: "003 FM BRASS 80", alg: 2,  mod: 0.65, decay: 0.9, ratio1: 1, ratio2: 1,  ratio3: 3,    fx: 'DELAY',   mix: 0.30 },
+            { name: "004 CRYSTAL BELL",alg: 12, mod: 0.55, decay: 2.2, ratio1: 1, ratio2: 3.5,ratio3: 7,    fx: 'DELAY',   mix: 0.45 },
+            { name: "005 MARIMBA",     alg: 18, mod: 0.40, decay: 0.35,ratio1: 1, ratio2: 4,  ratio3: 10,   fx: 'DELAY',   mix: 0.25 },
+            { name: "006 ACID LEAD",   alg: 7,  mod: 0.85, decay: 0.5, ratio1: 1, ratio2: 2,  ratio3: 0.5,  fx: 'DISTORT', mix: 0.40 },
+            { name: "007 SPACE PAD",   alg: 32, mod: 0.35, decay: 2.6, ratio1: 1, ratio2: 2.01,ratio3:0.5,  fx: 'CHORUS',  mix: 0.50 },
+            { name: "008 METAL GONG",  alg: 24, mod: 0.90, decay: 2.4, ratio1: 1, ratio2: 1.41,ratio3:2.82, fx: 'DELAY',   mix: 0.40 }
+        ];
+
+        // --- WEB AUDIO API ---
+        let audioCtx, masterGain, analyser, delayNode, delayFeedback, delayWet, filterNode, shaperNode;
+        const activeVoices = new Map();
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioCtx();
+
+                masterGain = audioCtx.createGain();
+                masterGain.gain.value = state.masterVol;
+
+                filterNode = audioCtx.createBiquadFilter();
+                filterNode.type = 'lowpass';
+                filterNode.frequency.value = 14000;
+
+                shaperNode = audioCtx.createWaveShaper();
+                shaperNode.curve = makeDistortionCurve(0);
+
+                delayNode = audioCtx.createDelay(1.0);
+                delayNode.delayTime.value = 0.32;
+                delayFeedback = audioCtx.createGain();
+                delayFeedback.gain.value = 0.35;
+                delayWet = audioCtx.createGain();
+                delayWet.gain.value = state.fxMix;
+
+                delayNode.connect(delayFeedback);
+                delayFeedback.connect(delayNode);
+                delayNode.connect(delayWet);
+
+                analyser = audioCtx.createAnalyser();
+                analyser.fftSize = 256;
+
+                filterNode.connect(shaperNode);
+                shaperNode.connect(masterGain);
+                shaperNode.connect(delayNode);
+                delayWet.connect(masterGain);
+                masterGain.connect(analyser);
+                analyser.connect(audioCtx.destination);
+            }
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            state.audioInitialized = true;
+            document.getElementById('audioStatusText').textContent = 'Audio Activo';
+            document.getElementById('audioInitBtn').classList.replace('bg-[#eb4c0e]', 'bg-emerald-600');
+            updateFXRouting();
+        }
+
+        function makeDistortionCurve(amount) {
+            const k = amount;
+            const n = 44100;
+            const curve = new Float32Array(n);
+            const deg = Math.PI / 180;
+            for (let i = 0; i < n; ++i) {
+                const x = (i * 2) / n - 1;
+                curve[i] = k === 0 ? x : ((3 + k) * x * 20 * deg) / (Math.PI + k * Math.abs(x));
+            }
+            return curve;
+        }
+
+        function updateFXRouting() {
+            if (!audioCtx) return;
+            const now = audioCtx.currentTime;
+            delayWet.gain.setTargetAtTime(0, now, 0.02);
+            filterNode.frequency.setTargetAtTime(16000, now, 0.02);
+            filterNode.Q.setTargetAtTime(1, now, 0.02);
+            shaperNode.curve = makeDistortionCurve(0);
+
+            if (state.fxType === 'DELAY') {
+                delayNode.delayTime.setTargetAtTime((60 / state.bpm) * 0.75, now, 0.02);
+                delayFeedback.gain.setTargetAtTime(0.38, now, 0.02);
+                delayWet.gain.setTargetAtTime(state.fxMix * 0.7, now, 0.02);
+            } else if (state.fxType === 'FILTER') {
+                filterNode.frequency.setTargetAtTime(350 + (1 - state.fxMix) * 9000, now, 0.02);
+                filterNode.Q.setTargetAtTime(6 + state.fxMix * 8, now, 0.02);
+            } else if (state.fxType === 'DISTORT') {
+                shaperNode.curve = makeDistortionCurve(state.fxMix * 180);
+            } else if (state.fxType === 'CHORUS') {
+                delayNode.delayTime.setTargetAtTime(0.025, now, 0.02);
+                delayFeedback.gain.setTargetAtTime(0.2, now, 0.02);
+                delayWet.gain.setTargetAtTime(state.fxMix * 0.6, now, 0.02);
+            }
+        }
+
+        function midiToFreq(midi) {
+            return 440 * Math.pow(2, (midi - 69) / 12);
+        }
+
+        function playFMNote(midiNote, duration = null) {
+            if (!state.audioInitialized) initAudio();
+            if (state.monoMode) {
+                activeVoices.forEach((_, k) => stopFMNote(k));
+            } else if (activeVoices.size >= 12) {
+                stopFMNote(activeVoices.keys().next().value);
+            }
+
+            const freq = midiToFreq(midiNote + state.octaveOffset * 12);
+            const now = audioCtx.currentTime;
+            const preset = PRESETS[state.presetIndex];
+
+            const ops = [], envs = [];
+            const algOffset = (state.algorithm % 8) * 0.25;
+            const ratios = [preset.ratio1, preset.ratio2, preset.ratio3, 1 + algOffset, 2, 0.5];
+
+            for (let i = 0; i < 6; i++) {
+                const osc = audioCtx.createOscillator();
+                const env = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq * ratios[i], now);
+                if (state.algorithm === 32) osc.detune.setValueAtTime((i - 2.5) * 4, now);
+                env.gain.setValueAtTime(0.0001, now);
+                osc.connect(env);
+                ops.push(osc);
+                envs.push(env);
+            }
+
+            const voiceGain = audioCtx.createGain();
+            voiceGain.gain.setValueAtTime(0.22, now);
+            voiceGain.connect(filterNode);
+
+            const modDepthHz = freq * state.modIndex * 6.5;
+
+            if (state.algorithm <= 8) {
+                envs[5].gain.exponentialRampToValueAtTime(modDepthHz * 0.6, now + 0.01);
+                envs[5].gain.exponentialRampToValueAtTime(0.01, now + state.decay * 0.6);
+                envs[5].connect(ops[4].frequency);
+                envs[4].gain.exponentialRampToValueAtTime(modDepthHz * 0.8, now + 0.01);
+                envs[4].gain.exponentialRampToValueAtTime(0.01, now + state.decay * 0.7);
+                envs[4].connect(ops[3].frequency);
+                envs[3].gain.exponentialRampToValueAtTime(modDepthHz, now + 0.01);
+                envs[3].gain.exponentialRampToValueAtTime(0.01, now + state.decay * 0.8);
+                envs[3].connect(ops[2].frequency);
+                envs[1].gain.exponentialRampToValueAtTime(modDepthHz * 1.1, now + 0.015);
+                envs[1].gain.exponentialRampToValueAtTime(0.01, now + state.decay * 0.5);
+                envs[1].connect(ops[0].frequency);
+
+                envs[0].gain.linearRampToValueAtTime(0.7, now + 0.01);
+                envs[0].gain.exponentialRampToValueAtTime(0.001, now + state.decay);
+                envs[0].connect(voiceGain);
+                envs[2].gain.linearRampToValueAtTime(0.5, now + 0.02);
+                envs[2].gain.exponentialRampToValueAtTime(0.001, now + state.decay * 1.1);
+                envs[2].connect(voiceGain);
+            } else if (state.algorithm <= 20) {
+                [1, 3, 5].forEach((modIdx, idx) => {
+                    const carrierIdx = modIdx - 1;
+                    envs[modIdx].gain.exponentialRampToValueAtTime(modDepthHz * (1 - idx * 0.2), now + 0.008);
+                    envs[modIdx].gain.exponentialRampToValueAtTime(0.01, now + state.decay * (0.7 - idx * 0.15));
+                    envs[modIdx].connect(ops[carrierIdx].frequency);
+                    envs[carrierIdx].gain.linearRampToValueAtTime(0.45, now + 0.01);
+                    envs[carrierIdx].gain.exponentialRampToValueAtTime(0.001, now + state.decay);
+                    envs[carrierIdx].connect(voiceGain);
+                });
+            } else {
+                for (let i = 0; i < 6; i++) {
+                    envs[i].gain.linearRampToValueAtTime((1 / (i + 1)) * 0.55, now + 0.03);
+                    envs[i].gain.exponentialRampToValueAtTime(0.001, now + state.decay * 1.2);
+                    envs[i].connect(voiceGain);
+                }
+            }
+
+            ops.forEach(osc => osc.start(now));
+            activeVoices.set(midiNote, { ops, voiceGain });
+            if (duration) setTimeout(() => stopFMNote(midiNote), duration * 1000);
+        }
+
+        function stopFMNote(midiNote) {
+            const voice = activeVoices.get(midiNote);
+            if (!voice || !audioCtx) return;
+            const now = audioCtx.currentTime;
+            voice.voiceGain.gain.cancelScheduledValues(now);
+            voice.voiceGain.gain.setTargetAtTime(0.0001, now, 0.06);
+            setTimeout(() => voice.ops.forEach(osc => { try { osc.stop(); osc.disconnect(); } catch (e) {} }), 180);
+            activeVoices.delete(midiNote);
+        }
+
+        function playFMDrum(type) {
+            if (!state.audioInitialized || !state.drumsEnabled) return;
+            const now = audioCtx.currentTime;
+            if (type === 'K') {
+                const osc = audioCtx.createOscillator();
+                const g = audioCtx.createGain();
+                osc.frequency.setValueAtTime(145, now);
+                osc.frequency.exponentialRampToValueAtTime(42, now + 0.12);
+                g.gain.setValueAtTime(0.65, now);
+                g.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+                osc.connect(g); g.connect(masterGain);
+                osc.start(now); osc.stop(now + 0.28);
+            } else if (type === 'S') {
+                const buf = audioCtx.createBuffer(1, audioCtx.sampleRate * 0.12, audioCtx.sampleRate);
+                const d = buf.getChannelData(0);
+                for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+                const src = audioCtx.createBufferSource(); src.buffer = buf;
+                const hp = audioCtx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 1200;
+                const g = audioCtx.createGain(); g.gain.setValueAtTime(0.25, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+                src.connect(hp); hp.connect(g); g.connect(masterGain); src.start(now);
+            } else if (type === 'H') {
+                const buf = audioCtx.createBuffer(1, audioCtx.sampleRate * 0.04, audioCtx.sampleRate);
+                const d = buf.getChannelData(0);
+                for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+                const src = audioCtx.createBufferSource(); src.buffer = buf;
+                const hp = audioCtx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 6500;
+                const g = audioCtx.createGain(); g.gain.setValueAtTime(0.14, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+                src.connect(hp); hp.connect(g); g.connect(masterGain); src.start(now);
+            }
+        }
+
+        // --- TECLADO DE 27 TECLAS OVALADAS IDÉNTICO A LA FOTO ---
+        const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+        const KEYBOARD_MAP = {
+            'z': 53, 's': 54, 'x': 55, 'd': 56, 'c': 57, 'v': 58, 'g': 59,
+            'b': 60, 'h': 61, 'n': 62, 'j': 63, 'm': 64,
+            'q': 65, '2': 66, 'w': 67, '3': 68, 'e': 69, 'r': 70, '5': 71,
+            't': 72, '6': 73, 'y': 74, '7': 75, 'u': 76, 'i': 77, '9': 78, 'o': 79
+        };
+        // Etiquetas bajo las teclas negras exactas a la foto del FM-1
+        const BLACK_KEY_LABELS = {
+            54: 'OP1', 56: 'OP2', 58: 'OP3',
+            61: 'OP4', 63: 'OP5',
+            66: 'OP6', 68: 'PIT', 70: 'GLO',
+            73: 'MONO', 75: 'POLY'
+        };
+
+        function buildPianoKeyboard() {
+            const container = document.getElementById('pianoContainer');
+            container.innerHTML = '';
+            const startMidi = 53; // F3
+            const endMidi = 79;   // G5
+
+            const whiteNotes = [];
+            const blackNotes = [];
+            for (let m = startMidi; m <= endMidi; m++) {
+                if ([1, 3, 6, 8, 10].includes(m % 12)) blackNotes.push(m);
+                else whiteNotes.push(m);
+            }
+
+            const wPct = 100 / whiteNotes.length;
+
+            // Fila inferior: teclas blancas ovaladas
+            whiteNotes.forEach((midi, idx) => {
+                const key = document.createElement('button');
+                key.className = 'fm1-key absolute bottom-0 h-[50%] flex items-center justify-center';
+                key.style.left = `${idx * wPct + 0.3}%`;
+                key.style.width = `${wPct - 0.6}%`;
+                key.dataset.midi = midi;
+                key.innerHTML = `<div class="fm1-key-slot-white w-[22%] max-w-[7px] h-[62%]"></div>`;
+                attachKeyEvents(key, midi);
+                container.appendChild(key);
+            });
+
+            // Fila superior: teclas negras ovaladas + etiquetas serigrafiadas
+            blackNotes.forEach(midi => {
+                const prevWhiteIdx = whiteNotes.indexOf(midi - 1);
+                const centerLeft = (prevWhiteIdx + 1) * wPct;
+                const bWidth = wPct * 0.78;
+
+                const wrapper = document.createElement('div');
+                wrapper.className = 'absolute top-0 flex flex-col items-center';
+                wrapper.style.left = `${centerLeft - bWidth / 2}%`;
+                wrapper.style.width = `${bWidth}%`;
+                wrapper.style.height = '45%';
+
+                const key = document.createElement('button');
+                key.className = 'fm1-key w-full h-[78%] flex items-center justify-center';
+                key.dataset.midi = midi;
+                key.innerHTML = `<div class="fm1-key-slot w-[22%] max-w-[7px] h-[48%]"></div>`;
+                attachKeyEvents(key, midi);
+                wrapper.appendChild(key);
+
+                if (BLACK_KEY_LABELS[midi]) {
+                    const lbl = document.createElement('span');
+                    lbl.className = 'mt-1 text-[8px] sm:text-[9px] font-bold tracking-wider text-[#2d0c06]';
+                    lbl.textContent = BLACK_KEY_LABELS[midi];
+                    wrapper.appendChild(lbl);
+                }
+
+                container.appendChild(wrapper);
+            });
+
+            // Puntos guía entre las dos filas (como en la foto)
+            [59, 64, 71, 76].forEach(afterWhiteMidi => {
+                const idx = whiteNotes.indexOf(afterWhiteMidi);
+                if (idx === -1) return;
+                const dot = document.createElement('div');
+                dot.className = 'w-1.5 h-1.5 rounded-full bg-[#360e07] absolute pointer-events-none';
+                dot.style.left = `calc(${(idx + 1) * wPct}% - 3px)`;
+                dot.style.top = '45%';
+                container.appendChild(dot);
+            });
+        }
+
+        function attachKeyEvents(el, midi) {
+            let down = false;
+            el.addEventListener('pointerdown', (e) => {
+                e.preventDefault();
+                down = true;
+                el.setPointerCapture(e.pointerId);
+                triggerNoteOn(midi);
+            });
+            el.addEventListener('pointerup', () => { if (down) { down = false; triggerNoteOff(midi); } });
+            el.addEventListener('pointercancel', () => { if (down) { down = false; triggerNoteOff(midi); } });
+        }
+
+        function triggerNoteOn(midi) {
+            const keyEl = document.querySelector(`[data-midi="${midi}"]`);
+            if (keyEl) keyEl.classList.add('pressed');
+            document.getElementById('lastNoteDisplay').textContent = `NOTA: ${NOTE_NAMES[midi % 12]}${Math.floor(midi / 12) - 1 + state.octaveOffset}`;
+            state.heldNotes.add(midi);
+            if (state.arpMode === 'OFF') playFMNote(midi);
+        }
+
+        function triggerNoteOff(midi) {
+            const keyEl = document.querySelector(`[data-midi="${midi}"]`);
+            if (keyEl) keyEl.classList.remove('pressed');
+            state.heldNotes.delete(midi);
+            if (state.arpMode === 'OFF') stopFMNote(midi);
+        }
+
+        // --- SECUENCIADOR Y ARPEGIADOR ---
+        let seqTimer = null;
+        function tickSequencer() {
+            if (state.isPlaying) {
+                state.currentStep = (state.currentStep + 1) % 16;
+                const s = state.sequence[state.currentStep];
+                const led = document.getElementById('statusLed');
+                led.style.background = (state.currentStep % 4 === 0) ? '#ffedd5' : '#2b0903';
+                if (s.active) playFMNote(s.note, 0.22);
+                if (s.drum) playFMDrum(s.drum);
+            }
+            if (state.arpMode !== 'OFF' && state.heldNotes.size > 0) {
+                const notes = Array.from(state.heldNotes).sort((a, b) => a - b);
+                let target = notes[0];
+                if (state.arpMode === 'UP') target = notes[state.arpStep % notes.length];
+                else if (state.arpMode === 'DOWN') target = notes[notes.length - 1 - (state.arpStep % notes.length)];
+                else if (state.arpMode === 'RANDOM') target = notes[Math.floor(Math.random() * notes.length)];
+                playFMNote(target, 0.16);
+                state.arpStep++;
+            }
+        }
+
+        // --- PANTALLA TFT (OSC / ALGO / GROOVE) ---
+        const tftCanvas = document.getElementById('tftCanvas');
+        const ctx = tftCanvas.getContext('2d');
+
+        function resizeTft() {
+            const rect = tftCanvas.getBoundingClientRect();
+            tftCanvas.width = rect.width * window.devicePixelRatio;
+            tftCanvas.height = rect.height * window.devicePixelRatio;
+            ctx.setTransform(window.devicePixelRatio, 0, 0, window.devicePixelRatio, 0, 0);
+        }
+
+        function drawTft() {
+            const w = tftCanvas.clientWidth;
+            const h = tftCanvas.clientHeight;
+            ctx.clearRect(0, 0, w, h);
+
+            if (state.activeView === 'OSC') {
+                // Línea central exacta a la foto del M-VAVE FM-1
+                ctx.strokeStyle = 'rgba(220, 232, 238, 0.35)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(0, h / 2);
+                ctx.lineTo(w, h / 2);
+                ctx.stroke();
+
+                ctx.strokeStyle = '#e5f2f7';
+                ctx.lineWidth = 1.6;
+                ctx.beginPath();
+                if (analyser && activeVoices.size > 0) {
+                    const data = new Uint8Array(analyser.frequencyBinCount);
+                    analyser.getByteTimeDomainData(data);
+                    const step = w / data.length;
+                    for (let i = 0; i < data.length; i++) {
+                        const y = (data[i] / 128) * (h / 2);
+                        if (i === 0) ctx.moveTo(0, y);
+                        else ctx.lineTo(i * step, y);
+                    }
+                } else {
+                    ctx.moveTo(0, h / 2);
+                    ctx.lineTo(w, h / 2);
+                }
+                ctx.stroke();
+            } else if (state.activeView === 'ALGO') {
+                const ops = [
+                    { id: 1, x: w * 0.2, y: h * 0.72 },
+                    { id: 2, x: w * 0.2, y: h * 0.28 },
+                    { id: 3, x: w * 0.5, y: h * 0.72 },
+                    { id: 4, x: w * 0.5, y: h * 0.28 },
+                    { id: 5, x: w * 0.8, y: h * 0.72 },
+                    { id: 6, x: w * 0.8, y: h * 0.28 }
+                ];
+                ctx.strokeStyle = '#f59e0b';
+                ctx.lineWidth = 1.4;
+                const link = (a, b) => { ctx.beginPath(); ctx.moveTo(ops[a].x, ops[a].y); ctx.lineTo(ops[b].x, ops[b].y); ctx.stroke(); };
+                link(1, 0); link(3, 2); link(5, 4);
+                ops.forEach(op => {
+                    ctx.fillStyle = '#1f2d36';
+                    ctx.strokeStyle = '#c9d6dd';
+                    ctx.fillRect(op.x - 11, op.y - 9, 22, 18);
+                    ctx.strokeRect(op.x - 11, op.y - 9, 22, 18);
+                    ctx.fillStyle = '#fff';
+                    ctx.font = 'bold 8px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                    ctx.fillText(op.id, op.x, op.y);
+                });
+            }
+
+            requestAnimationFrame(drawTft);
+        }
+
+        // --- ENCODERS (KNOBS) ---
+        function setupKnobs() {
+            document.querySelectorAll('.knob-knurled').forEach(knob => {
+                const type = knob.dataset.knob;
+                let startY = 0, startVal = 0;
+
+                const getNorm = () => {
+                    if (type === 'master') return state.masterVol;
+                    if (type === 'presets') return state.presetIndex / (PRESETS.length - 1);
+                    if (type === 'algo') return (state.algorithm - 1) / 31;
+                    if (type === 'k1') return state.modIndex;
+                    if (type === 'k2') return (state.decay - 0.1) / 2.9;
+                    if (type === 'k3') return state.fxMix;
+                    if (type === 'k4') return (state.bpm - 60) / 140;
+                    return 0.5;
+                };
+
+                const setNorm = (n) => {
+                    n = Math.max(0, Math.min(1, n));
+                    if (type === 'master') {
+                        state.masterVol = n;
+                        if (masterGain) masterGain.gain.value = n;
+                        showToast(`MASTER ${Math.round(n * 100)}%`);
+                    } else if (type === 'presets') {
+                        const idx = Math.round(n * (PRESETS.length - 1));
+                        if (idx !== state.presetIndex) loadPreset(idx);
+                    } else if (type === 'algo') {
+                        state.algorithm = Math.round(1 + n * 31);
+                        showToast(`ALG ${state.algorithm}`);
+                    } else if (type === 'k1') {
+                        state.modIndex = n;
+                        showToast(`FM DEPTH ${Math.round(n * 100)}%`);
+                    } else if (type === 'k2') {
+                        state.decay = 0.1 + n * 2.9;
+                        showToast(`DECAY ${state.decay.toFixed(1)}s`);
+                    } else if (type === 'k3') {
+                        state.fxMix = n;
+                        updateFXRouting();
+                        showToast(`${state.fxType} ${Math.round(n * 100)}%`);
+                    } else if (type === 'k4') {
+                        state.bpm = Math.round(60 + n * 140);
+                        restartClock();
+                        showToast(`${state.bpm} BPM`);
+                    }
+                    updateUI();
+                };
+
+                knob.addEventListener('pointerdown', (e) => {
+                    e.preventDefault();
+                    startY = e.clientY;
+                    startVal = getNorm();
+                    knob.setPointerCapture(e.pointerId);
+                    const onMove = (ev) => setNorm(startVal + (startY - ev.clientY) / 120);
+                    const onUp = () => { knob.removeEventListener('pointermove', onMove); knob.removeEventListener('pointerup', onUp); };
+                    knob.addEventListener('pointermove', onMove);
+                    knob.addEventListener('pointerup', onUp);
+                });
+            });
+        }
+
+        function updateUI() {
+            const rot = (n) => `rotate(${-135 + n * 270}deg) translateY(-6px)`;
+            document.getElementById('knobMasterInd').style.transform = rot(state.masterVol);
+            document.getElementById('knobPresetsInd').style.transform = rot(state.presetIndex / (PRESETS.length - 1));
+            document.getElementById('knobAlgoInd').style.transform = rot((state.algorithm - 1) / 31);
+            document.getElementById('knob1Ind').style.transform = rot(state.modIndex);
+            document.getElementById('knob2Ind').style.transform = rot((state.decay - 0.1) / 2.9);
+            document.getElementById('knob3Ind').style.transform = rot(state.fxMix);
+            document.getElementById('knob4Ind').style.transform = rot((state.bpm - 60) / 140);
+
+            document.getElementById('tftBottomBar').textContent = state.activeView;
+            document.getElementById('statusReadout').textContent =
+                `MODO: ${state.activeView} | OCT: C${3 + state.octaveOffset} | ${state.monoMode ? 'MONO' : 'POLY'} | ARP: ${state.arpMode} | FX: ${state.fxType} | ${state.bpm} BPM`;
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const t = document.getElementById('tftToast');
+            t.textContent = msg;
+            t.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => t.classList.add('hidden'), 1200);
+        }
+
+        function loadPreset(idx) {
+            state.presetIndex = (idx + PRESETS.length) % PRESETS.length;
+            const p = PRESETS[state.presetIndex];
+            state.algorithm = p.alg;
+            state.modIndex = p.mod;
+            state.decay = p.decay;
+            state.fxType = p.fx;
+            state.fxMix = p.mix;
+            document.getElementById('tftPresetText').textContent = p.name;
+            updateFXRouting();
+            updateUI();
+        }
+
+        function restartClock() {
+            if (seqTimer) clearInterval(seqTimer);
+            seqTimer = setInterval(tickSequencer, (60 / state.bpm / 4) * 1000);
+        }
+
+        // --- INICIALIZACIÓN Y EVENTOS ---
+        window.addEventListener('DOMContentLoaded', () => {
+            buildPianoKeyboard();
+            setupKnobs();
+            loadPreset(0);
+            restartClock();
+            resizeTft();
+            requestAnimationFrame(drawTft);
+        });
+        window.addEventListener('resize', resizeTft);
+
+        document.getElementById('audioInitBtn').addEventListener('click', initAudio);
+        document.getElementById('helpToggleBtn').addEventListener('click', () => document.getElementById('helpBanner').classList.toggle('hidden'));
+        document.getElementById('closeHelpBtn').addEventListener('click', () => document.getElementById('helpBanner').classList.add('hidden'));
+
+        document.getElementById('octDownBtn').addEventListener('click', () => {
+            state.octaveOffset = Math.max(-2, state.octaveOffset - 1);
+            updateUI(); showToast(`OCT C${3 + state.octaveOffset}`);
+        });
+        document.getElementById('octUpBtn').addEventListener('click', () => {
+            state.octaveOffset = Math.min(2, state.octaveOffset + 1);
+            updateUI(); showToast(`OCT C${3 + state.octaveOffset}`);
+        });
+
+        document.getElementById('btnHome').addEventListener('click', () => { state.activeView = 'OSC'; updateUI(); });
+        document.getElementById('btnEdit').addEventListener('click', () => { state.activeView = state.activeView === 'ALGO' ? 'OSC' : 'ALGO'; updateUI(); });
+        document.getElementById('btnFx').addEventListener('click', () => {
+            const list = ['DELAY', 'CHORUS', 'FILTER', 'DISTORT'];
+            state.fxType = list[(list.indexOf(state.fxType) + 1) % list.length];
+            updateFXRouting(); updateUI(); showToast(`FX: ${state.fxType}`);
+        });
+        document.getElementById('btnArp').addEventListener('click', () => {
+            const list = ['OFF', 'UP', 'DOWN', 'RANDOM'];
+            state.arpMode = list[(list.indexOf(state.arpMode) + 1) % list.length];
+            updateUI(); showToast(`ARP: ${state.arpMode}`);
+        });
+        document.getElementById('btnPlayStop').addEventListener('click', () => {
+            if (!state.audioInitialized) initAudio();
+            state.isPlaying = !state.isPlaying;
+            document.getElementById('btnPlayStop').classList.toggle('active', state.isPlaying);
+            showToast(state.isPlaying ? 'SEQ PLAY' : 'SEQ STOP');
+        });
+        document.getElementById('btnGlo').addEventListener('click', () => {
+            state.monoMode = !state.monoMode;
+            updateUI(); showToast(state.monoMode ? 'MONO MODE' : 'POLY MODE');
+        });
+
+        // Teclado físico PC
+        const pressedKeys = new Set();
+        window.addEventListener('keydown', (e) => {
+            if (e.repeat) return;
+            if (e.code === 'Space') { e.preventDefault(); document.getElementById('btnPlayStop').click(); return; }
+            const k = e.key.toLowerCase();
+            if (KEYBOARD_MAP[k] && !pressedKeys.has(k)) { pressedKeys.add(k); triggerNoteOn(KEYBOARD_MAP[k]); }
+        });
+        window.addEventListener('keyup', (e) => {
+            const k = e.key.toLowerCase();
+            if (KEYBOARD_MAP[k]) { pressedKeys.delete(k); triggerNoteOff(KEYBOARD_MAP[k]); }
+        });
+    </script>
+</body>
+</html>
